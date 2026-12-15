@@ -16,9 +16,9 @@
 - [Flutter Init 이론](./Theory/01FlutterInit.md)
     - [main.dart](./F00Init/lib/main.dart)
     - [pubspec.yaml](./F00Init/pubspec.yaml)
-    - [프로젝트 구조 문서](./F00Init/01_PROJECT_STRUCTURE.md)
-    - [APK 빌드 문서](./F00Init/02_FLUTTER_APK_BUILD.md)
-    - [iOS 빌드 문서](./F00Init/03_FLUTTER_IOS_BUILD.md)
+    - [프로젝트 구조 문서](./F00Init/01_PROJECT_STRUCTURE.md) `강의 자료`
+    - [APK 빌드 문서](./F00Init/02_FLUTTER_APK_BUILD.md) `강의 자료`
+    - [iOS 빌드 문서](./F00Init/03_FLUTTER_IOS_BUILD.md) `강의 자료`
 
 ### Dart 기초
 - [Dart Basic 이론](./Theory/02DartBasic.md)
@@ -30,7 +30,7 @@
     - [06 제네릭](./F01DartBasic/lib/ch06_generics/main.dart)
     - [07 비동기](./F01DartBasic/lib/ch07_async/main.dart)
     - [08 함수형 프로그래밍](./F01DartBasic/lib/ch08_functional/main.dart)
-    - [Dart 기초 문서](./F01DartBasic/00_DART_BASICS.md)
+    - [Dart 기초 문서](./F01DartBasic/00_DART_BASICS.md) `강의 자료`
 
 ### 위젯으로 UI 만들기
 - [Flutter UI 이론](./Theory/03FlutterUi.md)
@@ -58,7 +58,7 @@
     - [BoxDecoration](./F02Ui/lib/ch07_theme_styling/ch07-03_boxdecoration.dart)
     - [Wrap](./F02Ui/lib/ch08_advanced_layout/ch08-01_wrap.dart)
     - [LayoutBuilder](./F02Ui/lib/ch08_advanced_layout/ch08-04_layoutbuilder.dart)
-    - [UI 커리큘럼](./F02Ui/00_FLUTTER_UI_CURRICULUM.md)
+    - [UI 커리큘럼](./F02Ui/00_FLUTTER_UI_CURRICULUM.md) `강의 자료`
 
 ### 상태 관리, 비동기, HTTP
 - [Flutter Advanced 이론](./Theory/04FlutterAdvanced.md)
@@ -78,12 +78,12 @@
     - [GET](./F03Advanced/lib/ch05_external_packages/ch05-01_http_get.dart)
     - [POST](./F03Advanced/lib/ch05_external_packages/ch05-02_http_post.dart)
     - [여러 요청](./F03Advanced/lib/ch05_external_packages/ch05-03_http_multiple.dart)
-    - [고급 커리큘럼](./F03Advanced/00_ADVANCED_CURRICULUM.md)
+    - [고급 커리큘럼](./F03Advanced/00_ADVANCED_CURRICULUM.md) `강의 자료`
 
 ### 인증 앱 만들기
 - [Flutter Auth App 이론](./Theory/05FlutterAuthApp.md)
-    - [Flutter 앱 가이드](./F04AuthApp/app_guide.md)
-    - [단계별 작업 가이드](./F04AuthApp/step_by_step_guide.md)
+    - [Flutter 앱 가이드](./F04AuthApp/app_guide.md) `강의 자료`
+    - [단계별 작업 가이드](./F04AuthApp/step_by_step_guide.md) `강의 자료`
     - [서버 설정](./F04AuthBn/src/main/resources/application.properties)
     - [api_service.dart](./F04AuthApp/lib/services/api_service.dart)
     - [IP 도우미](./F04AuthApp/lib/utils/ip_helper.dart)
@@ -92,5 +92,5 @@
     - [로그인 화면](./F04AuthApp/lib/screens/login_screen.dart)
     - [회원가입 화면](./F04AuthApp/lib/screens/join_screen.dart)
     - [홈 화면](./F04AuthApp/lib/screens/home_screen.dart)
-    - [9단계 문서](./F04AuthApp/step9_apk_deploy_same_wifi_optional.md)
+    - [9단계 문서](./F04AuthApp/step9_apk_deploy_same_wifi_optional.md) `강의 자료`
     - [React 로그인](./F04AuthFn/src/components/Login.jsx)

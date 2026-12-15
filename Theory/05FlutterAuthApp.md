@@ -13,9 +13,7 @@
 
 ### 전체 구조
 
-> Spring Boot 인증 서버(JWT와 쿠키)에 Flutter 앱으로 회원가입, 로그인, 로그아웃을 붙이는 실습이다. 같은 서버를 웹(React)과 모바일(Flutter)이 함께 쓴다는 점이 핵심이다. 서버는 로그인 성공 시 토큰을 쿠키로 내려 주고, 앱은 그 쿠키를 저장했다가 이후 요청에 자동으로 실어 보낸다.
-
-<br>
+> Spring Boot 로그인 서버에 Flutter 앱을 연결해 회원가입, 로그인, 로그아웃을 하는 실습이다.
 
 | 프로젝트 | 역할 |
 | --- | --- |
@@ -25,13 +23,22 @@
 
 <br>
 
-- 예제 코드: [Flutter 앱 가이드](../F04AuthApp/app_guide.md), [단계별 작업 가이드](../F04AuthApp/step_by_step_guide.md), [서버 설정](../F04AuthBn/src/main/resources/application.properties)
+웹과 앱이 같은 서버를 쓴다. 로그인에 성공하면 서버가 토큰(JWT)을 쿠키에 담아 보내고, 앱은 이 쿠키를 저장해 다음 요청부터 같이 보낸다.
+
+<br>
+
+- 예제 코드: [Flutter 앱 가이드](../F04AuthApp/app_guide.md) `강의 자료`, [단계별 작업 가이드](../F04AuthApp/step_by_step_guide.md) `강의 자료`, [서버 설정](../F04AuthBn/src/main/resources/application.properties)
 
 ---
 
 ### 서버 주소
 
-> 에뮬레이터에서 PC의 `localhost`는 에뮬레이터 자신이므로 PC에 접근하려면 특수 주소 `10.0.2.2`를 쓴다. 코드의 기본값을 이 주소로 두고, 실제 기기로 실행할 때는 `--dart-define=SERVER_IP=PC의IP`로 주소를 바꾼다. 주소를 소스에 고정하지 않고 빌드 시점 값(`String.fromEnvironment`)으로 받는 방식이다.
+> 에뮬레이터의 `localhost`는 에뮬레이터 자신이라서, PC의 서버에는 `10.0.2.2`로 접속한다.
+
+| 실행하는 곳 | 서버 주소 |
+| --- | --- |
+| 에뮬레이터 | `10.0.2.2` (코드의 기본값) |
+| 실제 휴대폰 | `--dart-define=SERVER_IP=PC의IP`로 지정 |
 
 <br>
 
@@ -49,24 +56,26 @@ static const String baseUrl = 'http://$_serverIp:8090';
 
 ### API 서비스
 
-> 모든 요청을 한 곳에서 보내는 싱글톤 클래스이다. HTTP 클라이언트는 `dio`를 쓰고, 서버가 내려 준 쿠키를 `cookie_jar`의 `PersistCookieJar`로 파일에 저장해 앱을 다시 켜도 로그인 상태가 이어지게 한다. 저장 경로는 `path_provider`로 얻는다. 연결 제한 시간은 5초, 응답 대기는 15초로 두었는데, 첫 로그인은 서버의 BCrypt 암호 검증 때문에 오래 걸릴 수 있기 때문이다. 앱 시작 때 `initialize()`를 한 번 호출한다.
-
-<br>
+> 서버 요청을 모두 맡는 클래스이며 앱에서 객체를 하나만 만들어 함께 쓴다(싱글톤).
 
 | 패키지 | 역할 |
 | --- | --- |
-| dio | HTTP 클라이언트, 타임아웃, 인터셉터 |
-| cookie_jar, dio_cookie_manager | 쿠키 저장과 자동 전송 |
-| path_provider | 앱 전용 저장 경로 |
-| shared_preferences | 사용자 이름 등 간단한 값 저장 |
+| `dio` | HTTP 요청, 타임아웃, 인터셉터 |
+| `cookie_jar`, `dio_cookie_manager` | 쿠키 저장과 자동 전송 |
+| `path_provider` | 쿠키를 저장할 폴더 위치 |
+| `shared_preferences` | 사용자 이름 같은 작은 값 저장 |
+
+<br>
+
+- 쿠키를 `PersistCookieJar`로 파일에 저장해서 앱을 다시 켜도 로그인이 유지된다.
+- 제한 시간은 연결 5초, 응답 15초다.
+- 앱을 시작할 때 `initialize()`를 한 번 부른다.
 
 ---
 
 ### 인증 서비스
 
-> 인증 관련 호출을 한곳에 모은 클래스이다. 서버의 REST 주소에 맞춰 메서드를 만든다.
-
-<br>
+> 인증 요청을 모아 둔 클래스이며 서버 주소 하나마다 메서드를 하나씩 둔다.
 
 | 메서드 | 요청 | 역할 |
 | --- | --- | --- |
@@ -85,7 +94,10 @@ static const String baseUrl = 'http://$_serverIp:8090';
 
 ### 화면과 라우팅
 
-> 로그인, 회원가입, 홈 세 화면으로 구성하고 `MaterialApp`의 `routes`에 이름을 등록해 이동한다. 시작 시 `initialRoute`에서 로그인 여부에 따라 로그인 화면 또는 홈 화면으로 보낸다. 각 화면은 입력 검증, 진행 중 표시, 실패 메시지를 처리한다.
+> 로그인, 회원가입, 홈 화면을 `MaterialApp`의 `routes`에 이름으로 등록해 이동한다.
+
+- 앱을 켜면 로그인 여부를 확인해 처음 화면(`initialRoute`)을 로그인이나 홈으로 정한다.
+- 각 화면에는 입력값 검사, 처리 중 표시, 실패 안내가 있다.
 
 <br>
 
@@ -95,8 +107,14 @@ static const String baseUrl = 'http://$_serverIp:8090';
 
 ### 실기기 연결
 
-> 실제 폰에서 쓰려면 PC와 폰이 같은 Wi-Fi에 있어야 하고, PC의 IP로 접속하도록 서버 주소를 바꾸며, 서버 쪽 CORS 허용 출처와 PC 방화벽의 포트(8090)도 열어야 한다. 환경에 따라 IP가 바뀌므로 고정 IP를 쓰거나 실행할 때마다 `--dart-define`으로 넘기는 방식이 안전하다. APK를 배포한 뒤 같은 Wi-Fi에서 연결하는 절차는 단계 문서에 정리했다.
+> 실제 휴대폰에서 쓰려면 PC와 휴대폰이 같은 Wi-Fi에 연결되어 있어야 한다.
+
+| 바꿀 것 | 방법 |
+| --- | --- |
+| 앱의 서버 주소 | `--dart-define`으로 PC의 IP 지정 |
+| 서버 CORS | 접속을 허용할 주소 추가 |
+| PC 방화벽 | 8090 포트 열기 |
 
 <br>
 
-- 예제 코드: [9단계 문서](../F04AuthApp/step9_apk_deploy_same_wifi_optional.md), [React 로그인](../F04AuthFn/src/components/Login.jsx)
+- 예제 코드: [9단계 문서](../F04AuthApp/step9_apk_deploy_same_wifi_optional.md) `강의 자료`, [React 로그인](../F04AuthFn/src/components/Login.jsx)

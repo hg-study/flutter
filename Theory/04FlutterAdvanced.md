@@ -12,16 +12,47 @@
 
 ### 상태 관리 Provider
 
-> 여러 화면이 같은 상태를 공유하면 `setState`만으로는 값을 전달하기 어렵다. Provider 패키지는 상태를 위젯 트리 위쪽에 두고 아래 어디서나 꺼내 쓰게 한다. 상태 클래스는 `ChangeNotifier`를 상속하고, 값을 바꾼 뒤 `notifyListeners()`를 호출하면 그 상태를 듣는 위젯이 다시 그려진다. 트리 위에서 `ChangeNotifierProvider`(여러 개면 `MultiProvider`)로 등록하고 아래에서는 `Consumer`, `context.watch`, `context.read`로 사용한다.
+> Provider는 여러 화면이 함께 쓰는 값을 앱 위쪽에 두고, 아래 화면들이 가져다 쓰게 해 주는 패키지다.
+
+값을 담는 클래스를 만들고, 값을 바꾼 다음에는 `notifyListeners()`를 불러야 화면도 같이 바뀐다.
+
+```dart
+class CounterProvider extends ChangeNotifier {
+  int _count = 0;
+  int get count => _count;
+
+  void increment() {
+    _count++;
+    notifyListeners(); // 화면에 바뀌었다고 알림
+  }
+}
+```
 
 <br>
 
-| 방법 | 의미 |
+앱을 시작할 때 이 클래스를 가장 바깥에 감싸야 안쪽의 모든 화면에서 쓸 수 있다.
+
+```dart
+runApp(
+  ChangeNotifierProvider(
+    create: (_) => CounterProvider(),
+    child: const MyApp(),
+  ),
+);
+```
+
+<br>
+
+클래스가 여러 개면 `MultiProvider`로 한 번에 감싼다.
+
+<br>
+
+| 값 꺼내기 | 의미 |
 | --- | --- |
 | `Consumer<T>` | 값이 바뀌면 이 부분만 다시 그림 |
-| `context.watch<T>()` | 값을 읽고 변경을 구독 |
-| `context.read<T>()` | 값을 읽기만 함(이벤트 처리 안에서) |
-| `Provider.of<T>(context, listen: false)` | 구독 없이 읽기 |
+| `context.watch<T>()` | 값을 읽고, 바뀌면 다시 그림 |
+| `context.read<T>()` | 읽기만 함, 버튼 이벤트 안에서 사용 |
+| `Provider.of<T>(context, listen: false)` | `read`와 같이 읽기만 함 |
 
 <br>
 
@@ -31,7 +62,25 @@
 
 ### 비동기 UI
 
-> 비동기 결과를 화면에 그릴 때는 `FutureBuilder`가 `Future`의 진행, 성공, 오류 상태를 나눠 그리게 해 준다. `snapshot.connectionState`와 `hasData`, `hasError`로 로딩 표시, 데이터 표시, 오류 표시를 구분한다. 값이 계속 들어오는 `Stream`은 `StreamBuilder`가 같은 방식으로 그린다. `Timer`로 주기 작업을 만들 수 있고 화면이 사라질 때 `cancel()`로 멈춰야 한다.
+> 서버 응답처럼 늦게 도착하는 값은 `FutureBuilder`로 화면에 그린다.
+
+| 상태 확인 | 보여 줄 것 |
+| --- | --- |
+| `snapshot.connectionState` | 로딩 표시 |
+| `snapshot.hasData` | 데이터 |
+| `snapshot.hasError` | 오류 문구 |
+
+<br>
+
+| 상황 | 쓰는 것 |
+| --- | --- |
+| 값이 한 번 도착 | `FutureBuilder` |
+| 값이 계속 도착 | `StreamBuilder` |
+| 일정 시간마다 반복 | `Timer` |
+
+<br>
+
+> `Timer`는 화면이 닫힐 때 `cancel()`로 멈춘다.
 
 <br>
 
@@ -41,9 +90,16 @@
 
 ### 로컬 저장소
 
-> 앱을 껐다 켜도 남겨야 하는 값은 기기에 저장한다. `shared_preferences`는 설정값처럼 작은 키와 값(문자열, 숫자, 불리언, 문자열 목록)을 저장한다. 파일이 필요하면 `path_provider`로 앱 전용 폴더 경로를 얻어 `dart:io`의 `File`로 읽고 쓴다. 저장과 읽기는 모두 비동기이다.
+> 앱을 껐다 켜도 남아야 하는 값은 휴대폰에 저장한다.
+
+| 저장할 것 | 쓰는 것 |
+| --- | --- |
+| 설정값처럼 작은 값 | `shared_preferences` |
+| 파일 | `path_provider`로 폴더 위치를 얻고 `File`로 읽고 쓰기 |
 
 <br>
+
+`shared_preferences`에는 문자열, 숫자, 참/거짓, 문자열 목록을 이름을 붙여 저장한다.
 
 ```dart
 final prefs = await SharedPreferences.getInstance();
@@ -59,7 +115,10 @@ final dark = prefs.getBool('dark') ?? false;
 
 ### 이미지 선택
 
-> `image_picker`는 갤러리에서 사진을 고르거나 카메라로 촬영한 파일을 가져온다. 선택 결과는 `XFile`로 오며 사용자가 취소하면 null이다. 안드로이드와 iOS는 카메라, 사진 접근 권한 설정을 플랫폼 설정 파일에 추가해야 한다.
+> `image_picker`는 앨범에서 고른 사진이나 카메라로 찍은 사진을 앱으로 가져온다.
+
+- 가져온 사진은 `XFile`로 받으며, 고르지 않고 닫으면 null이다.
+- 안드로이드와 iOS 설정 파일에 카메라와 사진 접근 권한을 적어야 동작한다.
 
 <br>
 
@@ -69,8 +128,26 @@ final dark = prefs.getBool('dark') ?? false;
 
 ### HTTP 통신
 
-> `http` 패키지로 서버와 통신한다. 주소는 `Uri.parse`로 만들고 `http.get`, `http.post`를 `await`로 호출한다. 응답은 `statusCode`로 성공을 확인하고 `jsonDecode(response.body)`로 JSON을 Dart 객체로 바꾼다. 요청 본문은 `jsonEncode`로 만들고 `Content-Type: application/json` 헤더를 붙인다. 여러 요청을 동시에 보낼 때는 `Future.wait`를 쓴다.
+> 서버와 데이터를 주고받을 때는 `http` 패키지를 쓴다.
+
+응답이 오면 `statusCode`로 성공을 확인한 다음 내용을 꺼낸다.
+
+```dart
+final res = await http.get(Uri.parse(url));
+if (res.statusCode == 200) {
+  final data = jsonDecode(res.body);
+}
+```
 
 <br>
 
-- 예제 코드: [GET](../F03Advanced/lib/ch05_external_packages/ch05-01_http_get.dart), [POST](../F03Advanced/lib/ch05_external_packages/ch05-02_http_post.dart), [여러 요청](../F03Advanced/lib/ch05_external_packages/ch05-03_http_multiple.dart), [고급 커리큘럼](../F03Advanced/00_ADVANCED_CURRICULUM.md)
+| 하려는 것 | 쓰는 것 |
+| --- | --- |
+| 조회, 전송 | `http.get`, `http.post` |
+| JSON 읽기 | `jsonDecode` |
+| JSON 보내기 | `jsonEncode`와 `Content-Type: application/json` 헤더 |
+| 여러 요청을 함께 기다리기 | `Future.wait` |
+
+<br>
+
+- 예제 코드: [GET](../F03Advanced/lib/ch05_external_packages/ch05-01_http_get.dart), [POST](../F03Advanced/lib/ch05_external_packages/ch05-02_http_post.dart), [여러 요청](../F03Advanced/lib/ch05_external_packages/ch05-03_http_multiple.dart), [고급 커리큘럼](../F03Advanced/00_ADVANCED_CURRICULUM.md) `강의 자료`
